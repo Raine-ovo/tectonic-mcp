@@ -81,7 +81,7 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _settings_from_args(args: argparse.Namespace) -> Settings:
+def _settings_from_args(args: argparse.Namespace, *, for_server: bool = True) -> Settings:
     settings = Settings.from_env()
     if args.workspace:
         settings.workspace = Path(args.workspace).expanduser()
@@ -133,7 +133,7 @@ def _settings_from_args(args: argparse.Namespace) -> Settings:
         settings.contact_email = args.contact_email
     if args.log_level:
         settings.log_level = args.log_level.upper()
-    settings.validate()
+    settings.validate(check_http=for_server)
     return settings
 
 
@@ -232,7 +232,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = _build_parser()
     args = parser.parse_args(argv)
     try:
-        settings = _settings_from_args(args)
+        settings = _settings_from_args(args, for_server=args.command == "serve")
     except TectonicMCPError as exc:
         print(f"error: {exc}", file=sys.stderr)
         raise SystemExit(2) from exc

@@ -117,7 +117,7 @@ class Settings:
     def is_loopback(self) -> bool:
         return self.host in {"127.0.0.1", "localhost", "::1", "[::1]"}
 
-    def validate(self) -> None:
+    def validate(self, *, check_http: bool = True) -> None:
         if self.transport not in {"stdio", "http"}:
             raise ConfigurationError(
                 f"Unsupported transport {self.transport!r}; use 'stdio' or 'http'"
@@ -144,7 +144,7 @@ class Settings:
             )
         if not self.workspace.is_dir():
             raise ConfigurationError(f"Workspace is not a directory: {self.workspace}")
-        if self.transport == "http" and not self.is_loopback:
+        if check_http and self.transport == "http" and not self.is_loopback:
             token = self.resolved_token
             if not token and not self.allow_unauthenticated:
                 raise ConfigurationError(
@@ -152,7 +152,12 @@ class Settings:
                     "Set TECTONIC_MCP_AUTH_TOKEN (or --auth-token-file), or pass "
                     "--allow-unauthenticated if another layer handles auth."
                 )
-        if self.transport == "http" and self.resolved_token is not None and len(self.resolved_token) < 16:
+        if (
+            check_http
+            and self.transport == "http"
+            and self.resolved_token is not None
+            and len(self.resolved_token) < 16
+        ):
             raise ConfigurationError(
                 "HTTP auth token is too short; use at least 16 characters (32+ random bytes recommended, "
                 "e.g. `python -c \"import secrets; print(secrets.token_urlsafe(32))\"`)."
