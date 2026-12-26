@@ -1,0 +1,79 @@
+# tectonic-mcp — single-user remote deployment.
+#
+# Quick start:
+#   cp .env.example .env          # set TECTONIC_MCP_AUTH_TOKEN (32+ random bytes)
+#   mkdir -p papers               # Linux: sudo chown -R 10001:10001 papers
+#   docker compose up -d --build
+#   curl http://127.0.0.1:8000/healthz
+#
+# The HTTP port is bound to 127.0.0.1 on the host only; expose it to the internet through
+# a TLS reverse proxy (see Caddyfile and docs/deployment.md). The server refuses to start
+# on the non-loopback container bind unless TECTONIC_MCP_AUTH_TOKEN is set.
+#
+# For TLS in Compose, see docs/deployment.md ("Caddy in Compose"); the Caddyfile upstream
+# can be pointed at tectonic-mcp:8000 with TECTONIC_MCP_UPSTREAM.
+
+name: tectonic-mcp
+
+services:
+  tectonic-mcp:
+    build:
+      context: .
+      args:
+        TECTONIC_VERSION: "0.17.0"
+    image: tectonic-mcp:${TECTONIC_MCP_VERSION:-0.1.0}
+    container_name: tectonic-mcp
+    restart: unless-stopped
+    init: true
+    ports:
+      # Host loopback only. Put Caddy/nginx in front for TLS; never bind 0.0.0.0 directly.
+      - "127.0.0.1:${TECTONIC_MCP_HOST_PORT:-8000}:8000"
+    environment:
+      # Required. Compose interpolation fails fast if it is missing/empty (see .env.example).
+      TECTONIC_MCP_AUTH_TOKEN: ${TECTONIC_MCP_AUTH_TOKEN:?Set TECTONIC_MCP_AUTH_TOKEN in .env (see .env.example)}
+      TECTONIC_MCP_WORKSPACE: /data/papers
+      TECTONIC_MCP_TRANSPORT: http
+      TECTONIC_MCP_HOST: 0.0.0.0
+      TECTONIC_MCP_PORT: "8000"
+      TECTONIC_MCP_PATH: /mcp
+      # Stateless Streamable HTTP: recommended behind a proxy / for restarts and multiple workers.
+      TECTONIC_MCP_STATELESS_HTTP: "true"
+      # Public hostname(s) behind the reverse proxy, comma-separated. Empty = no Host allowlist
+      # (fine for direct loopback access; set it when exposing via Caddy/nginx).
+      TECTONIC_MCP_ALLOWED_HOSTS: ${TECTONIC_MCP_ALLOWED_HOSTS:-}
+      TECTONIC_MCP_ALLOWED_ORIGINS: ${TECTONIC_MCP_ALLOWED_ORIGINS:-}
+      TECTONIC_MCP_READ_ONLY: ${TECTONIC_MCP_READ_ONLY:-false}
+      TECTONIC_MCP_OFFLINE: ${TECTONIC_MCP_OFFLINE:-false}
+      TECTONIC_MCP_COMPILE_TIMEOUT: ${TECTONIC_MCP_COMPILE_TIMEOUT:-300}
+      TECTONIC_MCP_MAX_CONCURRENT_COMPILES: ${TECTONIC_MCP_MAX_CONCURRENT_COMPILES:-2}
+      TECTONIC_MCP_MAX_FILE_BYTES: ${TECTONIC_MCP_MAX_FILE_BYTES:-2097152}
+      TECTONIC_MCP_LOG_LEVEL: ${TECTONIC_MCP_LOG_LEVEL:-INFO}
+      TECTONIC_CACHE_DIR: /data/cache
+      TECTONIC_MCP_CONTACT_EMAIL: ${TECTONIC_MCP_CONTACT_EMAIL:-}
+    volumes:
+      # LaTeX projects. On Linux, make this directory writable by the container user (uid 10001):
+      #   mkdir -p papers && sudo chown -R 10001:10001 papers
+      - ${TECTONIC_MCP_PAPERS_DIR:-./papers}:/data/papers
+      # Tectonic bundle/format cache. Seeded from the image's prewarmed cache on first use.
+      - tectonic-cache:/data/cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Tectonic and fontconfig need a writable /tmp; keep it off the container rootfs.
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    # Optional resource limits (uncomment to taste):
+    # mem_limit: 2g
+    # cpus: 2.0
+    # pids_limit: 256
+
+volumes:
+  tectonic-cache:
+    name: tectonic-mcp-cache

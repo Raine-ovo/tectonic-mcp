@@ -1,0 +1,62 @@
+% Elsevier journal article template (elsarticle, preprint format).
+% Title, author, and date placeholders are substituted when the template is
+% instantiated; compile with: tectonic main.tex
+% For double-spaced review with line numbers, use
+%   \documentclass[review,12pt]{elsarticle}
+% and set \journal{...} to the target journal.
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\journal{Journal of Paper Writing}
+\date{{{date}}}
+
+% Work around a footer bug in elsarticle.cls: the class's "Preprint submitted
+% to ..." footer leaves a trailing space after its \hbox, which produces a
+% spurious overfull box under Tectonic. This redefinition keeps the same
+% footer text and date without the trailing space.
+\makeatletter
+\def\ps@pprintTitle{%
+  \let\@oddhead\@empty
+  \let\@evenhead\@empty
+  \def\@oddfoot{\hbox to \textwidth{\footnotesize\itshape
+    Preprint submitted to \ifx\@journal\@empty Elsevier\else\@journal\fi
+    \hfill\@date}}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+
+\begin{document}
+\begin{frontmatter}
+\title{{{title}}}
+\author[aff1]{{{author}}}
+\affiliation[aff1]{organization={Department of Computer Science},
+  city={City},
+  country={Country}}
+\begin{abstract}
+This template provides a compile-ready starting point for a short Elsevier
+journal article. It includes an abstract, keywords, cross-referenced
+sections, an equation, a figure, a booktabs table, and a BibTeX-managed
+bibliography. Replace the placeholder text with your own content and keep
+the citations and labels consistent.
+\end{abstract}
+\begin{keyword}
+paper writing \sep typesetting \sep reproducibility
+\end{keyword}
+\end{frontmatter}
+
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/method}
+\input{sections/results}
+\input{sections/conclusion}
+
+\appendix
+\input{sections/appendix}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Raine-ovo/tectonic-mcp",
+  "title": "Tectonic MCP",
+  "description": "Tectonic-native LaTeX paper-writing MCP: structured builds, citations, PDF review, and preflight.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/Raine-ovo/tectonic-mcp",
+  "repository": {
+    "url": "https://github.com/Raine-ovo/tectonic-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "tectonic-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TECTONIC_MCP_WORKSPACE",
+          "description": "Workspace root directory containing LaTeX projects (default: the process working directory).",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "TECTONIC_MCP_BIN",
+          "description": "Path to the Tectonic binary (TECTONIC_MCP_TECTONIC_PATH and TECTONIC_BIN are accepted aliases). If unset, Tectonic is looked up on PATH.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "TECTONIC_CACHE_DIR",
+          "description": "Tectonic cache directory. Prewarm it with `tectonic-mcp warmup` before using offline mode.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "TECTONIC_MCP_READ_ONLY",
+          "description": "Block source edits, project creation, citation writes, and clean; compile/lint/PDF/preflight keep working.",
+          "isRequired": false,
+          "default": "false",
+          "format": "boolean"
+        },
+        {
+          "name": "TECTONIC_MCP_OFFLINE",
+          "description": "Use only the cached Tectonic bundle/formats and disable external citation/literature APIs.",
+          "isRequired": false,
+          "default": "false",
+          "format": "boolean"
+        }
+      ]
+    },
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/raine-ovo/tectonic-mcp:0.1.0",
+      "version": "0.1.0",
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:8000/mcp"
+      },
+      "environmentVariables": [
+        {
+          "name": "TECTONIC_MCP_AUTH_TOKEN",
+          "description": "Bearer token required by the image's non-loopback HTTP bind. Send it as `Authorization: Bearer <token>`. Use 32+ random bytes.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "TECTONIC_MCP_READ_ONLY",
+          "description": "Block source edits, project creation, citation writes, and clean.",
+          "isRequired": false,
+          "default": "false",
+          "format": "boolean"
+        }
+      ]
+    }
+  ]
+}

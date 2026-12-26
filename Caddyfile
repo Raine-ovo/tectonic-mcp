@@ -1,0 +1,47 @@
+# Caddy v2 reverse proxy for tectonic-mcp (Streamable HTTP + automatic TLS).
+#
+# Assumptions:
+#   - tectonic-mcp listens on 127.0.0.1:8000 (local install or Docker Compose published on
+#     loopback) and was started with `--allowed-host mcp.example.com` (or
+#     TECTONIC_MCP_ALLOWED_HOSTS=mcp.example.com) so only this Host header is accepted.
+#   - Ports 80 and 443 are reachable from the internet; DNS for mcp.example.com points here.
+#     Caddy obtains and renews the certificate automatically. For a LAN-only hostname, replace
+#     the site address with `mcp.example.com { tls internal ... }`.
+#   - If Caddy runs inside Docker Compose on the same network, set
+#     TECTONIC_MCP_UPSTREAM=tectonic-mcp:8000 (the default below is 127.0.0.1:8000).
+#
+# Notes:
+#   - No compression is applied: SSE responses from Streamable HTTP must stream unbuffered.
+#   - Only /mcp and /healthz are routed; everything else returns 404.
+#   - The bearer token is verified by tectonic-mcp; Caddy does not need to see it. TLS
+#     terminates here, so the token and paper contents are protected in transit.
+#   - Keep this file out of any public directory listing; replace the hostname before use.
+
+mcp.example.com {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# MCP Streamable HTTP endpoint: POST (and GET/DELETE for sessions) on /mcp.
+	@mcp path /mcp /mcp/*
+	handle @mcp {
+		reverse_proxy {$TECTONIC_MCP_UPSTREAM:127.0.0.1:8000} {
+			# Stream SSE/JSON responses immediately instead of buffering.
+			flush_interval -1
+		}
+	}
+
+	# Public health endpoint (no auth; exposes only status/service/version).
+	@health path /healthz
+	handle @health {
+		reverse_proxy {$TECTONIC_MCP_UPSTREAM:127.0.0.1:8000}
+	}
+
+	# Do not expose anything else (no directory listing, no debug surface).
+	handle {
+		respond "Not Found" 404
+	}
+}

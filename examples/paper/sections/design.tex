@@ -1,0 +1,143 @@
+\section{System Design}
+\label{sec:design}
+
+\subsection{Architecture}
+\label{sec:architecture}
+
+Figure~\ref{fig:architecture} gives an overview. An author or agent edits a
+project through MCP tool calls; a project is a directory with a main
+\texttt{.tex} file, sections, a bibliography database, and figure assets,
+and editing tools operate on text files under path confinement. Compilation
+runs Tectonic in the project directory with logging enabled, writing
+\texttt{main.pdf}, \texttt{main.log}, and \texttt{main.blg}; a parser
+classifies the engine and BibTeX transcripts into diagnostics. Citation
+tools resolve a DOI, an arXiv identifier, or a search query to metadata and
+append a BibTeX entry, and PDF tools extract text, search, render pages, and
+compare builds. Standard output is never the source of truth, because the
+warnings that matter are emitted in the logs.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.76\linewidth]{figures/architecture.png}
+  \caption{The Tectonic-native tool loop: the agent edits project files
+  through MCP tool calls; the server compiles with Tectonic, parses
+  \texttt{main.log} and \texttt{main.blg} into structured diagnostics, and
+  returns them for the next edit.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Compile Loop and Diagnostics}
+\label{sec:compile-loop}
+
+Tectonic runs a multi-pass driver: it invokes \TeX{}, calls BibTeX when the
+document declares a bibliography, and reruns \TeX{} while auxiliary files
+change. We model it as a state transition. With auxiliary state
+$\sigma = (\mathit{aux}, \mathit{bbl}, \mathit{out})$ and one Tectonic
+invocation $F$,
+\begin{equation}
+  \label{eq:fixed-point}
+  \sigma_{k+1} = F(\sigma_k), \qquad
+  \text{stop when } \sigma_{k+1} = \sigma_k.
+\end{equation}
+A run that stops on a stable state is a fixed point: if $F$ is deterministic,
+repeating it would not change the output. The parser then splits the
+transcript into diagnostics with a severity, source location when available,
+code, and hint: undefined references and citations, multiply defined labels,
+overfull and underfull boxes, missing graphics or includes, and BibTeX field
+warnings, plus raw engine messages for failures such as a missing package.
+Unresolved citations are read from the log, never inferred from the exit
+code.
+
+\subsection{Template Instantiation and Escaping}
+\label{sec:templates}
+
+A new project can start from a catalog template: a directory of text files
+(\texttt{main.tex}, \texttt{references.bib}, and one file per section) whose
+entry records the document class, venue, file list, and the placeholders
+\texttt{title}, \texttt{author}, and \texttt{date}. Rendering replaces the
+placeholders with plain-text values from a user or a model. Verbatim
+substitution would let a title such as \texttt{50\% of \$x\$} comment out the
+rest of a line or open a group that is never closed, and a careless value
+could inject commands; we therefore escape each value.
+
+\begin{definition}[Escaping map]
+\label{def:escape}
+For a plain-text string $s = c_1 c_2 \cdots c_n$,
+\begin{equation}
+  \label{eq:escape}
+  E(s) = E(c_1)\,E(c_2)\cdots E(c_n),
+\end{equation}
+where $E(c)$ is the replacement in Table~\ref{tab:escapes} for the ten
+special characters and $E(c) = c$ otherwise.
+\end{definition}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{The escaping map $E$ applied to plain-text \texttt{title},
+  \texttt{author}, and \texttt{date} values. Characters not listed pass
+  through unchanged.}
+  \label{tab:escapes}
+  \begin{tabular}{@{}ll@{\hspace{1.2em}}ll@{\hspace{1.2em}}ll@{\hspace{1.2em}}ll@{}}
+    \toprule
+    Input & Escaped & Input & Escaped & Input & Escaped & Input & Escaped \\
+    \midrule
+    \texttt{\textbackslash} & \texttt{\textbackslash textbackslash\{\}} &
+    \texttt{\&} & \texttt{\textbackslash\&} &
+    \texttt{\%} & \texttt{\textbackslash\%} &
+    \texttt{\$} & \texttt{\textbackslash\$} \\
+    \texttt{\#} & \texttt{\textbackslash\#} &
+    \texttt{\_} & \texttt{\textbackslash\_} &
+    \texttt{\{} & \texttt{\textbackslash\{} &
+    \texttt{\}} & \texttt{\textbackslash\}} \\
+    \texttt{\textasciitilde} & \texttt{\textbackslash textasciitilde\{\}} &
+    \texttt{\textasciicircum} & \texttt{\textbackslash textasciicircum\{\}} &
+    & & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{lemma}[Brace balance]
+\label{lem:balance}
+For every plain-text string $s$, the escaped string $E(s)$ has balanced
+unescaped braces, and every backslash in $E(s)$ starts one of the ten control
+sequences listed in Table~\ref{tab:escapes}.
+\end{lemma}
+
+\begin{proof}
+Induct on $n = |s|$; the base case is vacuous. For the step, write
+$s = s' c$ with $|s'| = n - 1$. By hypothesis $E(s')$ is balanced and every
+backslash in it starts a listed control sequence. If $c$ is not special,
+$E(c) = c$ adds neither a brace nor a backslash; if $c$ is one of
+\texttt{\&}, \texttt{\%}, \texttt{\$}, \texttt{\#}, \texttt{\_},
+\texttt{\{} or \texttt{\}}, then $E(c)$ is a control symbol that adds no
+unescaped brace and no new backslash; if $c$ is
+\texttt{\textbackslash}, \texttt{\textasciitilde} or
+\texttt{\textasciicircum}, then $E(c)$ is a control word followed by the
+balanced group \texttt{\{\}}. In every case the extension stays balanced and
+every backslash still starts a listed control sequence.
+\end{proof}
+
+\begin{theorem}[Render safety]
+\label{thm:render}
+Let $T$ be a template in which each placeholder is the entire argument of a
+text macro such as \texttt{\textbackslash title}, \texttt{\textbackslash
+author}, or \texttt{\textbackslash date}. For any plain-text values $t$,
+$a$, and $d$, substituting $E(t)$, $E(a)$, and $E(d)$ yields a well-formed
+document whose macro structure is unchanged outside those arguments, and
+each argument typesets exactly the value it replaced.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:balance}, the substituted strings contain no unescaped
+\texttt{\}} or \texttt{\{} that could close or open a group, no unescaped
+\texttt{\%} that could comment out the rest of the line, and no backslash
+outside a listed escape sequence. Each escape is typeset literally by the
+kernel commands in Table~\ref{tab:escapes}, and other characters pass
+through unchanged. Hence the enclosing macros receive the same argument
+boundaries, and the typeset argument is the original value.
+\end{proof}
+
+The side condition is that placeholders occur only as complete arguments of
+the title, author, and date macros; the catalog respects it, and
+Section~ef{sec:stress} tests all six templates.

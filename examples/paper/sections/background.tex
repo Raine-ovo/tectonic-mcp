@@ -1,0 +1,21 @@
+\section{Background and Related Work}
+\label{sec:background}
+
+\TeX{} introduced a programmable typesetting engine whose line-breaking and
+page-building algorithms still underlie scientific typesetting
+\cite{knuth1984texbook}; \LaTeX{} added a markup layer that resolves
+numbering, layout, and cross-references \cite{lamport1994latex}; the package
+ecosystem documented in \emph{The \LaTeX{} Companion} supplies tables,
+figures, and bibliography machinery \cite{mittelbach2004guide}; and BibTeX
+turns a bibliographic database and a style file into a reference list
+\cite{patashnik1988bibtex}.
+
+Tectonic reimplements this workflow around a self-contained engine and a
+content-addressed bundle \cite{tectonic}, so the same sources produce the
+same output on different machines, at the cost of a smaller bundle that
+does not ship every class or tool. MCP lets a model call
+typed tools, read resources, and fetch prompts \cite{mcp}; for paper
+writing, the question is not only which operations to expose but what
+feedback they return. Tectonic, like other \TeX{} drivers, can exit
+successfully while references remain undefined, so we treat diagnostics as
+data derived from the log and BibTeX output rather than from the exit code.

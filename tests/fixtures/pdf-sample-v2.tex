@@ -1,0 +1,203 @@
+﻿\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A Sample Paper for PDF Quality Assurance},
+  pdfauthor={Ada Lovelace and Grace Hopper},
+  pdfsubject={A compact fixture for PDF inspection, rendering, and comparison}
+}
+
+\title{A Sample Paper for PDF Quality Assurance}
+\author{Ada Lovelace and Grace Hopper}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a compact sample document used to exercise PDF inspection tooling.
+It contains structured sections, a table, inline mathematics, citations, and a
+deliberately unresolved cross-reference. The text is intentionally readable so
+that extraction, search, and comparison can be validated end to end.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Automated paper pipelines need reliable access to the compiled artifact. A
+reviewer may ask how many pages a manuscript has, whether every font is
+embedded, or which sentences changed between two drafts. As shown in
+Section~\ref{sec:method}, the present draft resolves the cross-reference, and
+the bibliography now includes the missing entry~\cite{missing}.
+
+\subsection{Scope and Contributions}
+Our contributions are threefold. First, we describe a small deterministic
+sample that covers the common layout features of an academic paper. Second, we
+provide a reproducible baseline for text extraction and rendering. Third, we
+demonstrate how a revised draft can be compared against the baseline.
+
+\section{Related Work}
+\label{sec:related}
+Document inspection has a long history in the PDF tooling ecosystem. Early
+tools focused on metadata extraction and page counting, while later systems
+added text extraction, annotation handling, and rasterization. Many of these
+systems are large native libraries with complex build requirements, which
+makes them awkward to embed in a lightweight authoring assistant.
+
+A second line of work concerns reproducible document comparison. Naive byte
+comparison fails because PDF producers embed timestamps and random identifiers;
+comparing extracted text page by page is far more robust. Our approach follows
+this tradition, keeping the implementation small enough to audit and fast
+enough to run on every draft.
+
+\section{Method}
+\label{sec:method}
+Let $x \in \mathbb{R}^{n}$ denote an input vector and let $W$ be a weight
+matrix. The model computes
+\begin{equation}
+  y = \sigma(Wx + b), \qquad \sigma(z) = \frac{1}{1 + e^{-z}},
+\end{equation}
+where $b$ is a bias term. We use a held-out validation split to select the
+regularization strength $\lambda$. Table~\ref{tab:results} summarizes the
+configuration.
+
+\begin{table}[h]
+\centering
+\caption{Baseline hyperparameters used in the sample experiments.}
+\label{tab:results}
+\begin{tabular}{lcc}
+\toprule
+Parameter & Symbol & Value \\
+\midrule
+Learning rate & $\eta$ & 0.001 \\
+Regularization & $\lambda$ & 0.01 \\
+Batch size & $B$ & 32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Background}
+\label{sec:background}
+Text extraction from PDF files is complicated by ligatures, hyphenated line
+breaks, and font encodings. A robust inspection layer should normalize
+whitespace lightly, preserve page boundaries, and report errors rather than
+returning silently corrupted output.
+
+\subsection{Algorithm}
+\label{sec:algorithm}
+The pipeline proceeds in three stages: inspect the document, render selected
+pages, and compare consecutive drafts. Each stage is deterministic so that
+regressions can be reproduced from a fixed fixture.
+
+\section{Results}
+\label{sec:results}
+The baseline reaches an accuracy of $91.4\%$ on the validation split. A
+qualitative review of the rendered pages shows that the table and equations
+remain legible at 144 DPI. We observe that the revised draft improves the
+score to $92.7\%$ after adding the missing citation and clarifying the
+evaluation protocol. Repeating the run with three random seeds changes the
+accuracy by less than 0.3 percentage points.
+
+
+\section{Additional Experiments}
+\label{sec:additional}
+We repeat the main experiment with three random seeds and report the mean and
+standard deviation in Table~\ref{tab:seeds}. The revised draft also adds the
+missing citation and replaces the broken cross-reference, so every reference
+in the text now resolves to an existing label or bibliography entry.
+
+\begin{table}[h]
+\centering
+\caption{Accuracy across three random seeds for the revised draft.}
+\label{tab:seeds}
+\begin{tabular}{lcc}
+\toprule
+Seed & Accuracy (\%) & Wall time (s) \\
+\midrule
+1 & 92.6 & 14.2 \\
+2 & 92.8 & 14.5 \\
+3 & 92.7 & 14.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The variance across seeds is small, which suggests that the improvement is not
+an artifact of a lucky initialization. We also verified that the rendered
+pages remain legible when the table is included, and that every font used in
+the revised draft is embedded in the output file. These checks are inexpensive
+and catch the most common last-minute submission problems.
+
+A further ablation removes the regularization term entirely. Without
+regularization the validation accuracy drops to $90.1\%$, confirming that the
+chosen value of $\lambda$ is doing useful work. We leave a full sweep over
+$\lambda$ to future work, since the present fixture is intended only to
+exercise document tooling rather than to establish a new state of the art.
+
+
+\subsection{Ablation Details}
+\label{sec:ablation}
+Table~\ref{tab:ablation} isolates each change in the revised draft. Removing
+the new citation leaves the accuracy unchanged, as expected, while averaging
+over seeds stabilizes the reported score. We also checked that the extra
+experiments do not introduce unresolved references, blank pages, or fonts
+that are missing from the output file.
+
+\begin{table}[h]
+\centering
+\caption{Ablation results for the revised draft.}
+\label{tab:ablation}
+\begin{tabular}{lcc}
+\toprule
+Variant & Accuracy (\%) & $\Delta$ \\
+\midrule
+Revised draft & 92.7 & -- \\
+Without new citation & 92.7 & 0.0 \\
+Without seed averaging & 92.4 & $-0.3$ \\
+Without regularization & 90.1 & $-2.6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A full sweep over $\lambda \in \{0.001, 0.01, 0.1\}$ changes the validation
+accuracy by at most 0.4 percentage points. The additional experiments therefore
+confirm that the revised draft is stable, and they exercise a longer table and
+an extra bibliography entry, which is useful for testing document comparison
+on manuscripts of different lengths.
+
+\section{Discussion}
+\label{sec:discussion}
+Two failure modes dominate practical PDF review. The first is silent truncation:
+a tool that stops after a fixed number of characters without saying so can make
+a reviewer believe a section is missing. The second is false confidence in
+extracted text: ligatures and hyphenated line breaks can hide a phrase from a
+naive search even though a human reader sees it clearly.
+
+Both failure modes are addressed by explicit, inspectable outputs. Page ranges
+are clamped and reported, search results carry snippets with surrounding
+context, and comparisons state which pages changed as well as how similar the
+two drafts remain overall. These details matter more than raw speed when the
+goal is to decide whether a manuscript is ready to submit.
+
+\section{Conclusion}
+\label{sec:conclusion}
+This sample paper provides a realistic, compact fixture for PDF inspection
+tests. Future work will extend the fixture with figures and appendices.
+
+\appendix
+\section{Reproducibility Notes}
+\label{sec:repro}
+The fixture is compiled with Tectonic~0.17 from the accompanying \texttt{sample.tex}
+source. All fonts are embedded by default, the document uses US Letter paper,
+and the outline is generated by \textsf{hyperref}. Regenerating the PDF should
+produce the same textual content even if byte-level identifiers differ.
+
+\begin{thebibliography}{9}
+\bibitem{knuth}
+Donald E. Knuth. \emph{The \TeX book}. Addison-Wesley, 1984.
+
+\bibitem{missing}
+Leslie Lamport. \emph{LaTeX: A Document Preparation System}. Addison-Wesley, 1994.
+\end{thebibliography}
+
+\end{document}

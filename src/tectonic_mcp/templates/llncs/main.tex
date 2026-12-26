@@ -1,0 +1,44 @@
+% Springer LNCS paper template (llncs).
+% Title, author, and date placeholders are substituted when the template is
+% instantiated; compile with: tectonic main.tex
+% llncs.cls has no \date field, so the date is shown as the last line of the
+% institute block below; move it or delete that line if the venue forbids it.
+\documentclass{llncs}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\begin{document}
+
+\title{{{title}}}
+\author{{{author}}\inst{1}}
+\institute{Department of Computer Science, University Name\\
+  City, Country\\
+  \email{author@example.com}\\
+  {{date}}}
+\maketitle
+
+\begin{abstract}
+This template provides a compile-ready starting point for a short Springer
+LNCS paper. It includes an abstract, keywords, cross-referenced sections, an
+equation, a figure, a booktabs table, and a bibliography managed with BibTeX.
+Replace the placeholder text with your own content and keep the citations
+and labels consistent.
+\keywords{paper writing, typesetting, reproducibility}
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/method}
+\input{sections/results}
+\input{sections/conclusion}
+
+\appendix
+\input{sections/appendix}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

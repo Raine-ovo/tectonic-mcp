@@ -1,0 +1,28 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "tectonic-token",
+      "description": "tectonic-mcp bearer token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "tectonic": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:tectonic-token}"
+      }
+    },
+    "tectonic-local": {
+      "type": "stdio",
+      "command": "tectonic-mcp",
+      "args": ["--workspace", "/absolute/path/to/papers"],
+      "env": {
+        "TECTONIC_CACHE_DIR": "/absolute/path/to/tectonic-cache",
+        "TECTONIC_MCP_BIN": "/absolute/path/to/tectonic"
+      }
+    }
+  }
+}

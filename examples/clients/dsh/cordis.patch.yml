@@ -1,0 +1,39 @@
+# DSH (DeepSeek Harness) configuration for tectonic-mcp.
+#
+# DSH talks to a remote tectonic-mcp over Streamable HTTP using the
+# `@deepseek-ai/dsh-mcp-client` plugin. Apply this as a config-only profile patch
+# (cordis.patch.yml) or merge the `insert` entry into your bundle config.
+#
+# Before use:
+#   1. Run tectonic-mcp behind HTTPS (see Caddyfile / docs/deployment.md) with
+#      `--allowed-host mcp.example.com` (or TECTONIC_MCP_ALLOWED_HOSTS=mcp.example.com)
+#      and TECTONIC_MCP_AUTH_TOKEN set to the same secret as TECTONIC_MCP_TOKEN below.
+#   2. Export TECTONIC_MCP_TOKEN in the environment that launches DSH.
+#   3. Replace mcp.example.com with your hostname.
+#
+# Notes specific to DSH:
+#   - Tools are exposed as `mcp__tectonic__<tool>` (e.g. mcp__tectonic__compile_paper).
+#   - `toolCallTimeoutMs: 180000` overrides DSH's 60 s default; cold Tectonic builds
+#     can take minutes (run `tectonic-mcp warmup` on the server to avoid this).
+#   - `toolLoading: on-demand` keeps 26 tool schemas out of every prompt; DSH loads
+#     tools on demand. Use `toolLoading: eager` if you prefer all tools up front.
+#   - DSH supports tools, resources, and image content (pdf_render pages reach the
+#     model when image input/attachments are enabled), but NOT MCP prompt templates.
+#     The server's prompts (write_section, fix_build, ...) are optional; the tools and
+#     the workflow guide resource (tectonic-mcp://guide) carry the same workflow.
+#   - The `!!js` tag is DSH's JavaScript template escape; it resolves the token from
+#     the environment at config load time instead of storing it in this file.
+#     Prefer the DSH credentials provider if you use `expandTemplates: true`.
+
+- insert:
+    - id: mcp-tectonic
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: tectonic
+        transport: streamable-http
+        url: https://mcp.example.com/mcp
+        headers:
+          Authorization: !!js '`Bearer ${process.env.TECTONIC_MCP_TOKEN}`'
+        toolCallTimeoutMs: 180000
+        toolLoading: on-demand
+        failOnStartupError: false

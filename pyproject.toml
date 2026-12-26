@@ -1,0 +1,92 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tectonic-mcp"
+version = "0.1.0"
+description = "A Tectonic-native MCP server for LaTeX paper writing: structured builds, citations, PDF review, and submission preflight."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Raine-ovo", email = "Raine-ovo@users.noreply.github.com" }]
+keywords = ["latex", "tectonic", "mcp", "model-context-protocol", "paper", "academic-writing", "tex"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Text Processing :: Markup :: LaTeX",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Software Development :: Build Tools",
+]
+dependencies = [
+  "fastmcp>=4.2,<5",
+  "httpx2>=2.18,<3",
+  "pillow>=10",
+  "pydantic>=2.10,<3",
+  "pypdf>=5,<8",
+  "pypdfium2>=4.30,<6",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "ruff>=0.8",
+]
+
+[project.scripts]
+tectonic-mcp = "tectonic_mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Raine-ovo/tectonic-mcp"
+Repository = "https://github.com/Raine-ovo/tectonic-mcp"
+Issues = "https://github.com/Raine-ovo/tectonic-mcp/issues"
+Changelog = "https://github.com/Raine-ovo/tectonic-mcp/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tectonic_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/examples",
+  "/docs",
+  "/scripts",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/LICENSE",
+  "/CONTRIBUTING.md",
+  "/SECURITY.md",
+  "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: tests that invoke the real Tectonic binary (skipped when unavailable)",
+  "network: tests that make outbound network calls (skipped when offline)",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".venv", ".tools", ".cache", ".scratch", ".tmp", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501", "B008", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["tectonic_mcp"]

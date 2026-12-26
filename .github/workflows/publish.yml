@@ -1,0 +1,137 @@
+name: Publish container image (GHCR)
+
+# Maintainer workflow. Builds and pushes the multi-arch image to GHCR, then smoke-tests it.
+#   - Tag push:      git tag v0.1.0 && git push origin v0.1.0   -> ghcr.io/raine-ovo/tectonic-mcp:0.1.0 + :latest
+#   - Manual run:    Actions -> "Publish container image (GHCR)" -> Run workflow (optional tag input)
+# Requires: GHCR packages permission (GITHUB_TOKEN) and a public repo (or package visibility set to public).
+# This workflow never publishes to PyPI; see publish-pypi.yml for that.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image version tag (e.g. 0.1.0); defaults to the version in pyproject.toml"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: publish-ghcr-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: raine-ovo/tectonic-mcp
+
+jobs:
+  publish:
+    name: Build, push, and smoke-test image
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version tag
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.tag }}" ]; then
+            VERSION="${{ inputs.tag }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          fi
+          if [ -z "$VERSION" ]; then
+            VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "error: invalid image version tag: $VERSION" >&2; exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Resolved image version: ${VERSION}"
+
+      - name: Set up QEMU (linux/arm64 emulation)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') || inputs.tag != '' }}
+            type=sha,format=long
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+
+      - name: Build and push (linux/amd64 + linux/arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+
+      - name: Smoke-test the published amd64 image
+        run: |
+          set -euo pipefail
+          IMAGE="ghcr.io/${IMAGE_NAME}:${{ steps.version.outputs.version }}"
+          docker pull --platform linux/amd64 "$IMAGE"
+          TOKEN="ci-$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          CID=$(docker run -d --rm --platform linux/amd64 -p 127.0.0.1:18000:8000 \
+            -e TECTONIC_MCP_AUTH_TOKEN="$TOKEN" "$IMAGE")
+          trap 'docker rm -f "$CID" >/dev/null 2>&1 || true' EXIT
+
+          ready=0
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:18000/healthz -o /tmp/healthz.json 2>/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" != "1" ]; then echo "container did not become healthy"; docker logs "$CID" || true; exit 1; fi
+          cat /tmp/healthz.json; echo
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18000/mcp \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}')" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18000/mcp \
+            -H "Authorization: Bearer $TOKEN" \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}')" = "200"
+          echo "Published image smoke test OK: ${IMAGE}"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Published container image"
+            echo ""
+            echo "- Image: \`ghcr.io/${IMAGE_NAME}:${{ steps.version.outputs.version }}\` (also \`:latest\`, \`:sha-...\`)"
+            echo "- Platforms: linux/amd64, linux/arm64"
+            echo "- Tectonic: 0.17.0 (SHA-256 pinned in Dockerfile)"
+            echo ""
+            echo "Run it:"
+            echo '```bash'
+            echo "docker run --rm -p 127.0.0.1:8000:8000 -e TECTONIC_MCP_AUTH_TOKEN=\"\$(openssl rand -hex 32)\" -v \"\$PWD/papers:/data/papers\" ghcr.io/${IMAGE_NAME}:${{ steps.version.outputs.version }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,30 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\LaTeX{} remains the lingua franca of scientific manuscripts: an author
+describes structure and meaning, and a typesetting engine handles line
+breaks, numbering, and cross-references
+\cite{knuth1984texbook,lamport1994latex}. Writing a paper is an iterative
+loop---edit, compile, read the log, inspect the PDF---and the loop grows long
+when the signals that matter (an undefined reference, an overfull line, a
+BibTeX warning) are scattered across the console transcript, the log, and the
+PDF itself.
+
+Large language models are increasingly placed inside this loop. An agent can
+draft a section, add a citation, fix a build error, and check layout only if
+its tools return feedback that is precise, structured, and cheap to act on.
+The Model Context Protocol (MCP) standardizes how tools are exposed to a
+model \cite{mcp}, and several servers wrap \LaTeX{} compilers. Most assume a
+system \TeX{} Live installation, return raw output, and leave templates,
+citations, and PDF inspection to separate tools; the result is hard to
+reproduce and hard to diagnose, because the exit code is often zero even when
+the bibliography is broken.
+
+We describe a Tectonic-native tool server that treats the compile loop as the
+primary object. Tectonic ships its own package bundle, runs \TeX{} and
+BibTeX in one binary, and reruns \TeX{} until auxiliary files stabilize
+\cite{tectonic}. We contribute a compile loop that turns logs and BibTeX
+output into structured diagnostics (Section~\ref{sec:design}), a six-venue
+template catalog with a proof that escaped placeholder values stay
+syntactically inert (Section~\ref{sec:templates}), and an evaluation on
+Tectonic 0.17 (Section~\ref{sec:evaluation}).

@@ -1,0 +1,56 @@
+% ACM SIGCONF paper template (acmart, sigconf format).
+% Title, author, and date placeholders are substituted when the template is
+% instantiated; compile with: tectonic main.tex
+%
+% acmart loads amsmath, amssymb, hyperref, natbib, and the Libertine fonts
+% itself, so only booktabs is added here. The conference block below feeds
+% the ACM Reference Format and the copyright block; replace the conference
+% name, date, venue, and the affiliation with your own details.
+\documentclass[sigconf]{acmart}
+
+\usepackage{booktabs}
+
+% acmart's first page is tightly packed; with Tectonic's XeTeX engine the
+% page box can exceed \textheight by about 1.5pt when the columns are
+% flushed to the bottom. Ragged bottoms remove that spurious overfull vbox.
+\raggedbottom
+
+\title{{{title}}}
+
+\author{{{author}}}
+\affiliation{%
+  \institution{Department of Computer Science}
+  \city{City}
+  \country{Country}
+}
+\email{author@example.com}
+
+\acmConference[Conference '26]{Proceedings of the ACM Conference on Paper Writing}{ {{date}} }{City, Country}
+
+\begin{document}
+
+\begin{abstract}
+This template provides a compile-ready starting point for a short ACM
+conference paper. It includes an abstract, cross-referenced sections, an
+equation, a figure, a booktabs table, and a BibTeX-managed bibliography
+formatted with the ACM Reference Format. Replace the placeholder text with
+your own content and keep the citations and labels consistent.
+\end{abstract}
+
+\keywords{paper writing, typesetting, reproducibility}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/method}
+\input{sections/results}
+\input{sections/conclusion}
+
+\appendix
+\input{sections/appendix}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

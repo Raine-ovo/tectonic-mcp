@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "name": "article",
+      "label": "Academic Article",
+      "description": "Generic single-column academic paper: article class, 10pt, letterpaper, 1in margins, numeric natbib citations, appendix, and a build-details appendix.",
+      "document_class": "article",
+      "venue": "Generic academic paper / journal-style preprint",
+      "files": [
+        "main.tex",
+        "references.bib",
+        "sections/introduction.tex",
+        "sections/related-work.tex",
+        "sections/method.tex",
+        "sections/results.tex",
+        "sections/conclusion.tex",
+        "sections/appendix.tex"
+      ],
+      "placeholders": [
+        "title",
+        "author",
+        "date"
+      ]
+    },
+    {
+      "name": "arxiv",
+      "label": "arXiv Preprint",
+      "description": "arXiv-ready preprint: single-column article class, 10pt, letterpaper, 1in margins, numeric natbib citations, data and code availability statement, and appendix.",
+      "document_class": "article",
+      "venue": "arXiv (preprint, any category)",
+      "files": [
+        "main.tex",
+        "references.bib",
+        "sections/introduction.tex",
+        "sections/related-work.tex",
+        "sections/method.tex",
+        "sections/results.tex",
+        "sections/conclusion.tex",
+        "sections/appendix.tex"
+      ],
+      "placeholders": [
+        "title",
+        "author",
+        "date"
+      ]
+    },
+    {
+      "name": "ieee",
+      "label": "IEEE Conference",
+      "description": "IEEE conference paper: IEEEtran conference mode, Times-style fonts via newtxtext/newtxmath, IEEEkeywords, IEEEtran BibTeX style, and appendix.",
+      "document_class": "IEEEtran",
+      "venue": "IEEE conference (IEEEtran, conference mode)",
+      "files": [
+        "main.tex",
+        "references.bib",
+        "sections/introduction.tex",
+        "sections/related-work.tex",
+        "sections/method.tex",
+        "sections/results.tex",
+        "sections/conclusion.tex",
+        "sections/appendix.tex"
+      ],
+      "placeholders": [
+        "title",
+        "author",
+        "date"
+      ]
+    },
+    {
+      "name": "acm",
+      "label": "ACM Conference",
+      "description": "ACM SIGCONF paper: acmart sigconf format, ACM Reference Format bibliography, keywords, and appendix.",
+      "document_class": "acmart",
+      "venue": "ACM conference (acmart, sigconf format)",
+      "files": [
+        "main.tex",
+        "references.bib",
+        "sections/introduction.tex",
+        "sections/related-work.tex",
+        "sections/method.tex",
+        "sections/results.tex",
+        "sections/conclusion.tex",
+        "sections/appendix.tex"
+      ],
+      "placeholders": [
+        "title",
+        "author",
+        "date"
+      ]
+    },
+    {
+      "name": "elsevier",
+      "label": "Elsevier Journal",
+      "description": "Elsevier journal article: elsarticle preprint format at 12pt, frontmatter with keywords, elsarticle-num bibliography, and appendix.",
+      "document_class": "elsarticle",
+      "venue": "Elsevier journal (elsarticle, preprint format)",
+      "files": [
+        "main.tex",
+        "references.bib",
+        "sections/introduction.tex",
+        "sections/related-work.tex",
+        "sections/method.tex",
+        "sections/results.tex",
+        "sections/conclusion.tex",
+        "sections/appendix.tex"
+      ],
+      "placeholders": [
+        "title",
+        "author",
+        "date"
+      ]
+    },
+    {
+      "name": "llncs",
+      "label": "Springer LNCS",
+      "description": "Springer LNCS proceedings paper: llncs class, institute block with email, keywords, splncs04 bibliography, and appendix.",
+      "document_class": "llncs",
+      "venue": "Springer LNCS / LNCS-style proceedings (llncs)",
+      "files": [
+        "main.tex",
+        "references.bib",
+        "sections/introduction.tex",
+        "sections/related-work.tex",
+        "sections/method.tex",
+        "sections/results.tex",
+        "sections/conclusion.tex",
+        "sections/appendix.tex"
+      ],
+      "placeholders": [
+        "title",
+        "author",
+        "date"
+      ]
+    }
+  ]
+}

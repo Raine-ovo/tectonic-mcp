@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+pytest-of-*/
+tmp????????
+build-env-*/
+pip-*/
+build-requirements-*.txt
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local toolchain / caches used for development
+.tools/
+.cache/
+.scratch/
+.tmp/
+.env
+.env.*
+!.env.example
+
+# Tectonic MCP build artifacts in example projects
+.tectonic-mcp/
+examples/**/build/
+*.synctex.gz
+*.xdv
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

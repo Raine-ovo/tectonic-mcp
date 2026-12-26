@@ -1,0 +1,55 @@
+% IEEE conference paper template (IEEEtran, conference mode).
+% Title, author, and date placeholders are substituted when the template is
+% instantiated; compile with: tectonic main.tex
+%
+% IEEEtran selects Times (ptm) at class load, but the ptm fonts have no TU
+% encoding under Tectonic's XeTeX engine. newtxtext/newtxmath are therefore
+% loaded to obtain the Times-style text and math fonts expected by IEEE. The
+% class-load "TU/ptm ... undefined" warnings are harmless, and the remaining
+% "Requested font" notices from Tectonic are benign font-loading messages.
+% IEEEtran's conference mode does not print \date; the placeholder is still
+% part of the title block so it is available in draft mode.
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\title{{{title}}}
+\author{\IEEEauthorblockN{{{author}}}
+\IEEEauthorblockA{Department of Computer Science\\ University Name\\ City, Country\\ \texttt{author@example.com}}}
+\date{{{date}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This template provides a compile-ready starting point for a short IEEE
+conference paper. It includes an abstract, cross-referenced sections, an
+equation, a figure, a booktabs table, and a BibTeX-managed bibliography.
+Replace the placeholder text with your own content and keep the citations
+and labels consistent.
+\end{abstract}
+
+\begin{IEEEkeywords}
+paper writing, typesetting, reproducibility
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/method}
+\input{sections/results}
+\input{sections/conclusion}
+
+% IEEEtran uses \appendices (plural) when each appendix has its own
+% \section{...} title; \appendix (singular) would ignore the title.
+\appendices
+\input{sections/appendix}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

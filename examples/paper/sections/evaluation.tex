@@ -1,0 +1,81 @@
+﻿\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Setup}
+\label{sec:setup}
+
+We evaluate the six templates and a reference paper on Tectonic 0.17.0 under
+Windows 11 (Intel Core i9-14900HX, 32\,GB RAM) with a warm bundle cache. Each
+template is rendered with the escaping helper and a stress title containing
+all ten characters from Table~\ref{tab:escapes}; the reference paper is the
+present document. Each build runs
+\texttt{tectonic main.tex --keep-logs --color never} in a fresh project
+directory; we report the median of five runs and check that it exits zero,
+writes the PDF, and yields a log with no undefined references or citations,
+no overfull or underfull boxes, and no BibTeX warnings.
+
+\subsection{Template Coverage and Build Cost}
+\label{sec:coverage}
+
+Table~\ref{tab:templates} and Figure~\ref{fig:compile-time} summarize the
+results. All seven documents compile cleanly. The five lighter templates
+take 2.7--4.3\,s per warm build; the ACM \texttt{acmart} class is the outlier
+at 17.2\,s because it loads a large font and package set (Libertine, newtx,
+and their math companions) even for a two-page document. Cold-cache builds
+are dominated by bundle downloads: the first ACM build here took about
+88\,s.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Template coverage and warm-cache build cost on Tectonic 0.17.0
+  (median of five runs). ``Clean'': exit code zero, no undefined references
+  or citations, no overfull boxes, no BibTeX warnings.}
+  \label{tab:templates}
+  \begin{tabular}{@{}llrrrc@{}}
+    \toprule
+    Template & Document class & Pages & \TeX{} passes & Build (s) & Clean \\
+    \midrule
+    \texttt{article}  & \texttt{article}    & 2 & 3 & 2.80 & yes \\
+    \texttt{arxiv}    & \texttt{article}    & 2 & 3 & 2.78 & yes \\
+    \texttt{ieee}     & \texttt{IEEEtran}   & 2 & 3 & 4.26 & yes \\
+    \texttt{acm}      & \texttt{acmart}     & 2 & 3 & 17.19 & yes \\
+    \texttt{elsevier} & \texttt{elsarticle} & 3 & 4 & 3.36 & yes \\
+    \texttt{llncs}    & \texttt{llncs}      & 3 & 3 & 2.71 & yes \\
+    \midrule
+    reference paper   & \texttt{article}    & 4 & 3 & 3.34 & yes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.70\linewidth]{figures/compile_time.png}
+  \caption{Warm-cache build time per template and for the reference paper
+  (median of five runs, Tectonic 0.17.0). The ACM class dominates because of
+  its font and package load.}
+  \label{fig:compile-time}
+\end{figure}
+
+\subsection{Compile-Loop Behavior}
+\label{sec:passes}
+
+Table~\ref{tab:templates} also reports \TeX{} passes. Every document needs at
+least three: one that writes auxiliary files, one after BibTeX that resolves
+citations, and one more once those files change; the Elsevier template needs
+four because its auxiliary file changes on the third run as well. A tool
+that invoked \TeX{} once and returned would leave citations unresolved while
+still exiting zero, so the loop records pass counts and relies on the
+fixed-point stopping condition of Equation~\eqref{eq:fixed-point}.
+
+\subsection{Escaping Stress Test}
+\label{sec:stress}
+
+To exercise Theorem~\ref{thm:render}, we instantiate every template with the
+title \emph{Templates \& Escaping: 100\% of \$x\_1\$ \#1 \{A\}
+\textasciitilde{} \textasciicircum{} \textbackslash{}}, the author \emph{Ada
+Lovelace and Alan Turing}, and the date \emph{2026-12-26}. The title contains
+all ten special characters and would be invalid if substituted verbatim. All six templates compile cleanly, and extracting text from each
+PDF recovers the literal title character for character. Defaults, an empty date, and custom values compiled cleanly in 18 more
+builds.
+

@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "tectonic": {
+      "url": "https://mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:TECTONIC_MCP_TOKEN}"
+      }
+    },
+    "tectonic-local": {
+      "command": "tectonic-mcp",
+      "args": ["--workspace", "/absolute/path/to/papers"],
+      "env": {
+        "TECTONIC_CACHE_DIR": "/absolute/path/to/tectonic-cache",
+        "TECTONIC_MCP_BIN": "/absolute/path/to/tectonic"
+      }
+    }
+  }
+}

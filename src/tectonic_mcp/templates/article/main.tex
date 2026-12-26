@@ -1,0 +1,42 @@
+% Generic academic paper template (article class, 10pt, 1in margins).
+% Title, author, and date placeholders are substituted when the template is
+% instantiated; compile with: tectonic main.tex
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\title{{{title}}}
+\author{{{author}}}
+\date{{{date}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This template provides a compile-ready starting point for a short academic
+paper. It includes an abstract, cross-referenced sections, an equation, a
+figure, a booktabs table, and a BibTeX-managed bibliography. Replace the
+placeholder text with your own content and keep the citations and labels
+consistent.
+\end{abstract}
+
+\noindent\textbf{Keywords:} paper writing, typesetting, reproducibility
+
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/method}
+\input{sections/results}
+\input{sections/conclusion}
+
+\appendix
+\input{sections/appendix}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

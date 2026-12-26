@@ -1,0 +1,20 @@
+\section{Discussion and Conclusion}
+\label{sec:discussion}
+
+Tectonic's bundle is smaller than \TeX{} Live: other venue classes (e.g.,
+NeurIPS and AAAI) would have to be vendored, and Biber is not bundled.
+Two templates need workarounds: IEEEtran selects Times fonts with no TU
+encoding under Tectonic's XeTeX engine, so the template loads
+\texttt{newtxtext} and \texttt{newtxmath}; \texttt{elsarticle} leaves a
+trailing space in its preprint footer that produces a spurious overfull box,
+so the template redefines the footer. Theorem~\ref{thm:render} covers
+plain-text values in macro arguments, not raw \LaTeX{}, and our measurements
+cover one machine and a small document set.
+
+We presented a Tectonic-native tool server for \LaTeX{} paper writing and
+evaluated its templates and compile loop on Tectonic 0.17. Diagnostics,
+template instantiation, citation management, and PDF inspection form one
+loop, so an agent receives structured feedback about the artifacts a human
+would inspect. Six venue templates and a reference paper compile
+cleanly, warm builds complete in seconds except for the ACM class, and
+placeholder escaping keeps user-supplied titles and author lists inert.

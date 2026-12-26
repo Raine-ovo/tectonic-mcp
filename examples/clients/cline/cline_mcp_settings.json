@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "tectonic": {
+      "type": "streamableHttp",
+      "url": "https://mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer REPLACE_WITH_YOUR_TOKEN"
+      },
+      "disabled": false,
+      "autoApprove": []
+    },
+    "tectonic-local": {
+      "type": "stdio",
+      "command": "tectonic-mcp",
+      "args": ["--workspace", "/absolute/path/to/papers"],
+      "env": {
+        "TECTONIC_CACHE_DIR": "/absolute/path/to/tectonic-cache",
+        "TECTONIC_MCP_BIN": "/absolute/path/to/tectonic"
+      },
+      "disabled": true,
+      "autoApprove": []
+    }
+  }
+}

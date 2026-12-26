@@ -1,0 +1,64 @@
+[Unit]
+Description=tectonic-mcp (Tectonic-native LaTeX paper-writing MCP server)
+Documentation=https://github.com/Raine-ovo/tectonic-mcp/blob/main/docs/deployment.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Dedicated unprivileged account (create with: useradd --system --home-dir /var/lib/tectonic-mcp --shell /usr/sbin/nologin tectonic-mcp)
+User=tectonic-mcp
+Group=tectonic-mcp
+WorkingDirectory=/srv/tectonic-mcp
+
+# Required secrets and settings. Copy .env.example to /etc/tectonic-mcp/tectonic-mcp.env, chmod 600,
+# set at least TECTONIC_MCP_AUTH_TOKEN (or TECTONIC_MCP_AUTH_TOKEN_FILE) and keep:
+#   TECTONIC_MCP_TRANSPORT=http
+#   TECTONIC_MCP_HOST=127.0.0.1
+#   TECTONIC_MCP_PORT=8000
+#   TECTONIC_MCP_WORKSPACE=/srv/papers
+#   TECTONIC_CACHE_DIR=/var/cache/tectonic-mcp
+#   TECTONIC_MCP_BIN=/usr/local/bin/tectonic
+#   TECTONIC_MCP_ALLOWED_HOSTS=mcp.example.com
+EnvironmentFile=/etc/tectonic-mcp/tectonic-mcp.env
+
+# Installed with: python -m venv /opt/tectonic-mcp/venv && /opt/tectonic-mcp/venv/bin/pip install /path/to/tectonic-mcp
+ExecStart=/opt/tectonic-mcp/venv/bin/tectonic-mcp serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+KillMode=mixed
+
+# State/cache directories: systemd creates them owned by User/Group.
+StateDirectory=tectonic-mcp
+StateDirectoryMode=0750
+CacheDirectory=tectonic-mcp
+CacheDirectoryMode=0750
+
+# Hardening (adapt if your paths differ).
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/papers /var/lib/tectonic-mcp /var/cache/tectonic-mcp
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+UMask=0077
+
+# Resource limits (tune to the host; cold builds are the memory high-water mark).
+LimitNOFILE=4096
+TasksMax=256
+# MemoryMax=2G
+# CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

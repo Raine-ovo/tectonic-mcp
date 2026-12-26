@@ -1,0 +1,36 @@
+# OpenAI Codex CLI configuration (~/.codex/config.toml).
+# Merge this into your existing config.toml; do not overwrite unrelated settings.
+
+# --- Remote Streamable HTTP (recommended) -----------------------------------
+# Requires a public HTTPS endpoint (see Caddyfile / docs/deployment.md) and
+# TECTONIC_MCP_TOKEN in the environment Codex runs in.
+[mcp_servers.tectonic]
+url = "https://mcp.example.com/mcp"
+bearer_token_env_var = "TECTONIC_MCP_TOKEN"
+tool_timeout_sec = 180
+# startup_timeout_sec = 30
+# Optional: restrict the tool surface (speeds up tool selection / reduces context).
+# enabled_tools = [
+#   "tectonic_status", "list_projects", "project_create", "project_info",
+#   "paper_outline", "read_file", "edit_file", "search_project",
+#   "compile_paper", "preflight_paper", "pdf_info", "pdf_text", "pdf_render",
+#   "synctex_lookup", "citation_lookup", "citation_add", "validate_bibliography",
+# ]
+
+# --- Local stdio (alternative) ----------------------------------------------
+# Delete the remote block above if you use this one. Codex does not expand
+# environment variables inside TOML, so use absolute paths.
+# [mcp_servers.tectonic]
+# command = "tectonic-mcp"
+# args = ["--workspace", "/absolute/path/to/papers"]
+# env = { TECTONIC_CACHE_DIR = "/absolute/path/to/tectonic-cache", TECTONIC_MCP_BIN = "/absolute/path/to/tectonic" }
+# tool_timeout_sec = 180
+
+# Notes:
+# - `bearer_token_env_var` is preferred over a static `http_headers` value: the token
+#   never appears in config.toml or shell history.
+# - A cold Tectonic build can take minutes; 180 s covers it on typical networks. Run
+#   `tectonic-mcp warmup` once to keep builds warm.
+# - Registering from the CLI:
+#     codex mcp add tectonic --url https://mcp.example.com/mcp --bearer-token-env-var TECTONIC_MCP_TOKEN
+#   (Exact flags depend on your Codex version; the TOML above always works.)

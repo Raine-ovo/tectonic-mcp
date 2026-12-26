@@ -1,0 +1,93 @@
+name: Publish to PyPI
+
+# Maintainer workflow (manual only; never triggered by a tag/push by accident).
+#
+# One-time setup before the first run:
+#   1. Create the `tectonic-mcp` project on PyPI as a Trusted Publisher:
+#        Owner: Raine-ovo, Repository: tectonic-mcp, Workflow: publish-pypi.yml,
+#        Environment: pypi
+#   2. In GitHub: Settings -> Environments -> create `pypi` (optionally require reviewers).
+#   3. Verify the README contains the registry marker:
+#        mcp-name: io.github.Raine-ovo/tectonic-mcp
+#   4. Run this workflow from Actions with `confirm` = publish.
+#
+# No PyPI API token is stored in the repository: publishing uses OIDC Trusted Publishing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type 'publish' to confirm uploading this version to PyPI"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and check distributions
+    if: inputs.confirm == 'publish'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+
+      - name: Check metadata
+        run: python -m twine check --strict dist/*
+
+      - name: Verify the registry ownership marker is in the built metadata
+        run: |
+          python - <<'PY'
+          import glob, tarfile, zipfile
+          marker = "mcp-name: io.github.Raine-ovo/tectonic-mcp"
+          wheel = glob.glob("dist/*.whl")[0]
+          with zipfile.ZipFile(wheel) as zf:
+              meta = [n for n in zf.namelist() if n.endswith(".dist-info/METADATA")][0]
+              text = zf.read(meta).decode("utf-8", "replace")
+          assert marker in text, "mcp-name marker missing from wheel METADATA (check README.md)"
+          sdist = glob.glob("dist/*.tar.gz")[0]
+          with tarfile.open(sdist) as tf:
+              readme = [m for m in tf.getmembers() if m.name.endswith("/README.md")][0]
+              assert marker in tf.extractfile(readme).read().decode("utf-8", "replace")
+          print("mcp-name marker present in wheel METADATA and sdist README")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pypi-dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Upload to PyPI (Trusted Publishing)
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/tectonic-mcp/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pypi-dist
+          path: dist/
+
+      - name: Publish distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

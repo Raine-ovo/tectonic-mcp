@@ -1,0 +1,44 @@
+# Keep the Docker build context minimal and secret-free.
+# The image only needs: pyproject.toml, README.md, LICENSE, src/.
+.git
+.github
+.gitignore
+.editorconfig
+.env
+.env.*
+!.env.example
+
+# Local dev toolchains, caches, and scratch work
+.venv
+.tools
+.cache
+.scratch
+.tmp
+.pytest_cache
+.ruff_cache
+.mypy_cache
+**/__pycache__
+**/*.py[cod]
+*.egg-info
+dist
+build
+htmlcov
+.coverage
+pytest-of-*
+
+# Not needed inside the image
+docs
+examples
+tests
+deploy
+scripts
+papers
+Dockerfile
+docker-compose.yml
+Caddyfile
+README.zh-CN.md
+CONTRIBUTING.md
+SECURITY.md
+CODE_OF_CONDUCT.md
+CHANGELOG.md
+server.json

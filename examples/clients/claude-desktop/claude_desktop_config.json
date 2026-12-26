@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "tectonic": {
+      "command": "tectonic-mcp",
+      "args": ["--workspace", "/absolute/path/to/papers"],
+      "env": {
+        "TECTONIC_CACHE_DIR": "/absolute/path/to/tectonic-cache",
+        "TECTONIC_MCP_BIN": "/absolute/path/to/tectonic"
+      }
+    }
+  }
+}
